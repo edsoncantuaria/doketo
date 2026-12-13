@@ -15,6 +15,8 @@
   let confirmDelete = $state(false);
   let textPreview = $state("");
   let busy = $state(false);
+  let showOriginal = $state(false);
+  let showActions = $state(false);
 
   const doc = $derived(detail.document);
   const isImage = $derived(doc.mime.startsWith("image/"));
@@ -86,14 +88,24 @@
       <img src={`/api/documents/${doc.id}/file`} alt={doc.filename} />
     {:else if isPdf}
       <iframe src={`/api/documents/${doc.id}/file`} title={doc.filename}></iframe>
-    {:else}
+    {:else if showOriginal}
       <pre>{textPreview}</pre>
     {/if}
     <div class="row-actions">
-      <a class="btn ghost" href={`/api/documents/${doc.id}/file`} download={doc.filename}>{t.downloadOriginal}</a>
-      <button type="button" class="btn ghost" disabled={busy}
-        onclick={() => run(() => api(`/api/documents/${doc.id}/reprocess`, { method: "POST", body: "{}" }))}>{t.reprocess}</button>
-      <button type="button" class="btn ghost danger" onclick={() => { confirmDelete = true; }}>{t.deleteDoc}</button>
+      {#if !isImage && !isPdf}
+        <button type="button" class="btn ghost" aria-expanded={showOriginal} onclick={() => { showOriginal = !showOriginal; }}>{showOriginal ? t.hideOriginal : t.viewOriginal}</button>
+      {/if}
+      <span class="menu-wrap">
+        <button type="button" class="btn ghost" aria-haspopup="menu" aria-expanded={showActions} aria-label="…" onclick={() => { showActions = !showActions; }}>…</button>
+        {#if showActions}
+          <span class="menu-pop" role="menu">
+            <a role="menuitem" href={`/api/documents/${doc.id}/file`} download={doc.filename}>{t.downloadOriginal}</a>
+            <button type="button" role="menuitem" disabled={busy}
+              onclick={() => run(() => api(`/api/documents/${doc.id}/reprocess`, { method: "POST", body: "{}" }))}>{t.reprocess}</button>
+            <button type="button" role="menuitem" class="danger" onclick={() => { confirmDelete = true; }}>{t.deleteDoc}</button>
+          </span>
+        {/if}
+      </span>
     </div>
   </section>
 
@@ -119,13 +131,11 @@
               <span class="tag ok">✓ {t.okField}</span>
             {/if}
           </div>
-          <div class="value">{displayValue(field)}</div>
-          <div class="origin">{originLabel(field.origin)}{field.note ? ` · ${field.note}` : ""}</div>
-          <div class="ruler" aria-hidden="true"><i style={`width:${Math.round(field.confidence * 100)}%`}></i></div>
-          <div class="ruler-label">{t.confidence} {Math.round(field.confidence * 100)}%</div>
-          <div class="row-actions">
-            <button type="button" class="btn ghost" onclick={() => startEdit(field)}>{t.correct}</button>
+          <div class="value">{displayValue(field)}
+            <button type="button" class="link-btn field-fix" onclick={() => startEdit(field)}>{t.correct}</button>
           </div>
+          <div class="origin">{originLabel(field.origin)}{field.note ? ` · ${field.note}` : ""} · {t.confidence} {Math.round(field.confidence * 100)}%</div>
+          <div class="ruler" aria-hidden="true"><i style={`width:${Math.round(field.confidence * 100)}%`}></i></div>
         </div>
       {/each}
     {/if}

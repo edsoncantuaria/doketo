@@ -297,12 +297,7 @@
           </div>
           <input class="search-input" type="search" placeholder={t.search} bind:value={query}
             oninput={() => { void loadDocuments(); }} aria-label={t.search} />
-          <div class="filter-row" role="group" aria-label={t.stack}>
-            {#each filters as filter (filter.value)}
-              <button type="button" class="chip" class:active={statusFilter === filter.value}
-                onclick={() => { statusFilter = filter.value; void loadDocuments(); }}>{filter.label}</button>
-            {/each}
-          </div>
+          <Select label={t.status} bind:value={statusFilter} onchange={() => { void loadDocuments(); }} options={filters} />
           <Select label={t.type} bind:value={typeFilter} onchange={() => { void loadDocuments(); }} options={[
             { value: "", label: t.all },
             { value: "nfe", label: t.nfe }, { value: "nfse", label: t.nfse },
@@ -324,11 +319,11 @@
                 <span class="doc-meta">{doc.filename}{doc.clientName ? ` · ${doc.clientName}` : ""}</span>
               </button>
             {/each}
-            {#if documents.length === 0}<p class="empty">{t.emptyStack}</p>{/if}
+            {#if documents.length === 0}<p class="empty">{t.emptyStack}</p><button type="button" class="btn" onclick={() => fileInput.click()}>{t.upload}</button>{/if}
           </div>
         </aside>
         <main class="main-col">
-          {#if !me.visionConfigured}<div class="notice" role="note">{t.visionOff}</div>{/if}
+          {#if !me.visionConfigured}<p class="notice-compact" role="note">{t.visionOff}</p>{/if}
           {#if detail}
             <Review {t} {locale} {detail} onChanged={refresh} {notify} />
           {:else}
