@@ -2,7 +2,7 @@
 
 [English](README.md) · [Español](README.es.md)
 
-Minha caixa de documentos fiscais para contabilidade. Jogo nota, boleto e recibo — foto, PDF, XML de NF-e/NFS-e ou texto — e a Exvia extrai cada campo com **confiança e origem**. O que está incerto, reviso lado a lado com o documento, corrijo (com auditoria) e exporto CSV, JSON ou XML para a contabilidade.
+Caixa de documentos fiscais para contabilidade. Nota, boleto e recibo — foto, PDF, XML de NF-e/NFS-e ou texto — entram e a Exvia extrai cada campo com **confiança e origem**. O que está incerto fica para revisão lado a lado com o documento, correção (com auditoria) e exportação em CSV, JSON ou XML para a contabilidade.
 
 ![Folha de conferência: documento ao lado dos campos marcados com régua de confiança](capturas/revisao-1440.png)
 ![Landing com a folha de conferência em tabela](capturas/landing-1440.png)
@@ -12,17 +12,17 @@ Minha caixa de documentos fiscais para contabilidade. Jogo nota, boleto e recibo
 
 - **Determinístico primeiro.** XML de NF-e/NFS-e é lido campo a campo. A linha digitável do boleto é decodificada e conferida pelos dígitos verificadores (valor e fator de vencimento inclusos). CNPJ, CPF e chave de acesso da NF-e são validados pelo DV. Texto é lido com regras rotuladas em pt-BR, inglês e espanhol.
 - **Visão para foto e PDF.** Imagens vão para um modelo de visão da OpenRouter escolhido por ambiente (`OPENROUTER_API_KEY`, `OPENROUTER_VISION_MODEL`). Os campos retornados são revalidados aqui; DV inválido derruba a confiança.
-- **Sem campo inventado.** O que o extrator não lê fica fora. Sem chave de visão, foto e PDF aguardam em estado claro (`waiting_extractor`). Confiança abaixo de 85% marca o campo para a minha revisão.
-- **Fila, duplicidade, busca.** Envios entram numa fila local, repetidos são pegos pelo hash SHA-256 e busco por emitente, número, chave ou arquivo.
+- **Sem campo inventado.** O que o extrator não lê fica fora. Sem chave de visão, foto e PDF aguardam em estado claro (`waiting_extractor`). Confiança abaixo de 85% marca o campo para revisão.
+- **Fila, duplicidade, busca.** Envios entram numa fila local, repetidos são pegos pelo hash SHA-256, com busca por emitente, número, chave ou arquivo.
 
 ## Produto
 
 - Clientes com foto/logo, logo e foto do escritório, papéis de membro (viewer/editor/admin/owner).
 - Revisão lado a lado: documento original ao lado dos campos marcados, régua de confiança e origem por campo; correções guardam valor antigo e novo.
 - Exportação CSV (planilha/importação), JSON (com confiança por campo) e XML.
-- Cobrança por Pix, Mercado Pago e Stripe, com pagamento parcial (pago uma parte agora) e 1–12 parcelas; webhooks assinados.
+- Cobrança por Pix, Mercado Pago e Stripe, com pagamento parcial (parte do valor agora) e 1–12 parcelas; webhooks assinados.
 - Conta com confirmação de e-mail e recuperação de senha por SMTP.
-- Interface em pt-BR, inglês e espanhol, primeira pessoa, só componente próprio (nada de diálogo ou seletor nativo).
+- Interface em pt-BR, inglês e espanhol, sem primeira pessoa, só componente próprio (nada de diálogo ou seletor nativo).
 
 ## Rodar
 

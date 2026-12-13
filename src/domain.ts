@@ -32,7 +32,7 @@ export interface Extraction {
   summary: string;
 }
 
-/** Abaixo disto o campo entra na minha fila de revisão. Regra única, documentada. */
+/** Abaixo disto o campo entra na fila de revisão. Regra única, documentada. */
 export const REVIEW_THRESHOLD = 0.85;
 
 export function fieldStatus(confidence: number, corrected: boolean): string {

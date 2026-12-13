@@ -80,7 +80,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     db.run("INSERT INTO auth_tokens (id, user_id, kind, token_hash, expires_at, used_at) VALUES (?, ?, ?, ?, ?, NULL)",
       id("atk"), user.id, kind, sha256(plain), new Date(Date.now() + 3600_000).toISOString());
     const base = process.env.APP_URL ?? "http://localhost:4189";
-    const subject = kind === "verify" ? "Confirme o seu e-mail na Exvia" : "Recuperar minha senha na Exvia";
+    const subject = kind === "verify" ? "Confirme o seu e-mail na Exvia" : "Recuperar senha na Exvia";
     await deps.mailer.send(user.email, subject,
       `Olá, ${user.name}. Abra ${base}/?${kind}=${plain} em até 1 hora. Se não foi você, ignore este e-mail.`);
   }
@@ -126,7 +126,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       if (local) {
         saveExtraction(doc, local);
       } else if (!deps.vision.configured) {
-        const message = "Aguardando meu extrator de visão: configure OPENROUTER_API_KEY e OPENROUTER_VISION_MODEL. Nenhum campo foi inventado.";
+        const message = "Aguardando extrator de visão: configure OPENROUTER_API_KEY e OPENROUTER_VISION_MODEL. Nenhum campo foi inventado.";
         db.run("UPDATE documents SET status = 'waiting_extractor', error = ? WHERE id = ?", message, doc.id);
         db.run("UPDATE jobs SET status = 'waiting', error = ?, updated_at = ? WHERE id = ?", message, nowIso(), jobId);
         return;
@@ -209,7 +209,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     const body = z.object({ email: z.string().email() }).parse(await c.req.json());
     const user = db.get<User>(`SELECT ${USER_COLS} FROM users WHERE email = ?`, body.email.toLowerCase());
     if (user) await sendAuthMail(user, "reset");
-    else if (!deps.mailer.configured) throw new HttpError(503, "Meu e-mail (SMTP) não está configurado.");
+    else if (!deps.mailer.configured) throw new HttpError(503, "E-mail (SMTP) não configurado.");
     return c.json({ ok: true });
   });
   app.post("/api/auth/reset", async (c) => {
@@ -339,7 +339,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       docType: z.enum(DOC_TYPES).optional(),
     }).parse(await c.req.json());
     if (!ALLOWED_MIME.includes(body.mime)) {
-      throw new HttpError(400, "Eu aceito foto (PNG, JPG, WebP), PDF, XML de nota e texto. Esse formato eu não leio.");
+      throw new HttpError(400, "Formatos aceitos: foto (PNG, JPG, WebP), PDF, XML de nota e texto. Esse formato não é lido.");
     }
     const bytes = Buffer.from(body.base64, "base64");
     if (bytes.length === 0 || bytes.length > 15 * 1024 * 1024) {
@@ -434,13 +434,13 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     const s = session(c); requireRole(s, "editor");
     const doc = docOr404(s.company.id, c.req.param("id"));
     const key = c.req.param("key");
-    if (!(FIELD_KEYS as readonly string[]).includes(key)) throw new HttpError(400, "Esse campo não existe na minha folha.");
+    if (!(FIELD_KEYS as readonly string[]).includes(key)) throw new HttpError(400, "Esse campo não existe na folha.");
     const body = z.object({ value: z.string().min(1).max(300) }).parse(await c.req.json());
     const existing = db.get<{ value: string }>(
       "SELECT value FROM doc_fields WHERE document_id = ? AND key = ?", doc.id, key);
     db.tx(() => {
       db.run(`INSERT INTO doc_fields (id, document_id, company_id, key, value, confidence, origin, note, corrected, updated_at)
-        VALUES (?, ?, ?, ?, ?, 1, 'humano', 'corrigido na minha revisão', 1, ?)
+        VALUES (?, ?, ?, ?, ?, 1, 'humano', 'corrigido na revisão', 1, ?)
         ON CONFLICT(document_id, key) DO UPDATE SET value = excluded.value, confidence = 1,
           origin = 'humano', note = excluded.note, corrected = 1, updated_at = excluded.updated_at`,
         id("fld"), doc.id, s.company.id, key, body.value.trim(), nowIso());

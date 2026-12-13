@@ -38,13 +38,13 @@ try {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base);
-  await page.getByRole("button", { name: "Abrir minha caixa" }).click();
-  await page.getByLabel("Meu nome").fill("Edson");
-  await page.getByLabel("Nome do meu escritório").fill("Escritório Horizonte");
+  await page.getByRole("button", { name: "Abrir caixa" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill("Edson");
+  await page.getByLabel("Nome do escritório").fill("Escritório Horizonte");
   await page.getByLabel("E-mail").fill("edson@exemplo.com.br");
-  await page.getByLabel("Minha senha").fill("senha-forte-1");
-  await page.getByRole("button", { name: "Criar minha conta" }).click();
-  await page.getByText("Minha pilha").first().waitFor();
+  await page.getByLabel("Senha", { exact: true }).fill("senha-forte-1");
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await page.getByText("Pilha", { exact: true }).first().waitFor();
 
   await page.evaluate(async ({ nfe, boleto, recibo }) => {
     const post = (path, body) => fetch(path, {
