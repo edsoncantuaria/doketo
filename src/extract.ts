@@ -29,7 +29,7 @@ export function sanitizeVision(raw: string): Extraction {
   try {
     parsed = JSON.parse(jsonText) as { doc_type?: unknown; fields?: unknown };
   } catch {
-    throw new HttpError(502, "O extrator de visão respondeu fora do formato. O documento fica na fila para eu tentar de novo.");
+    throw new HttpError(502, "O extrator de visão respondeu fora do formato. O documento fica na fila para nova tentativa.");
   }
   const allowed = new Set<string>(FIELD_KEYS);
   const fields: ExtractedField[] = [];
@@ -88,7 +88,7 @@ export function createVisionExtractor(env: NodeJS.ProcessEnv = process.env, fetc
     model,
     async extract(filename, mime, base64) {
       if (!apiKey || !model) {
-        throw new HttpError(503, "Meu extrator de visão não está configurado: falta OPENROUTER_API_KEY ou OPENROUTER_VISION_MODEL. O documento fica aguardando, sem campo inventado.");
+        throw new HttpError(503, "Extrator de visão não configurado: falta OPENROUTER_API_KEY ou OPENROUTER_VISION_MODEL. O documento fica aguardando, sem campo inventado.");
       }
       const isPdf = mime === "application/pdf";
       const content: unknown[] = [{ type: "text", text: PROMPT }];

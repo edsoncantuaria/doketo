@@ -2,7 +2,7 @@
 
 [Português](README.pt-BR.md) · [Español](README.es.md)
 
-My document box for accounting. I drop an invoice, a payment slip (boleto) or a receipt — photo, PDF, NF-e/NFS-e XML or text — and Exvia extracts each field with **confidence and origin**. What is uncertain, I review side by side with the document, correct it (audited), and export CSV, JSON or XML for accounting.
+Tax document box for accounting. An invoice, a payment slip (boleto) or a receipt — photo, PDF, NF-e/NFS-e XML or text — goes in and Exvia extracts each field with **confidence and origin**. What is uncertain stays flagged for side-by-side review with the document, correction (audited) and CSV, JSON or XML export for accounting.
 
 ![Review sheet: document next to marked fields with a confidence ruler](capturas/revisao-1440.png)
 ![Landing with the review sheet as a table](capturas/landing-1440.png)
@@ -12,8 +12,8 @@ My document box for accounting. I drop an invoice, a payment slip (boleto) or a 
 
 - **Deterministic first.** NF-e/NFS-e XML is parsed field by field. Boleto payment lines are decoded and check-digit validated (amount and due-date factor included). CNPJ, CPF and the NF-e access key are validated by their check digits. Text documents are read with labeled rules in pt-BR, English and Spanish.
 - **Vision for photos and PDFs.** Images go to an OpenRouter vision model chosen by environment (`OPENROUTER_API_KEY`, `OPENROUTER_VISION_MODEL`). Returned fields are re-validated locally; an invalid check digit drops confidence.
-- **No invented fields.** What the extractor cannot read stays out. Without a vision key, photos and PDFs wait in a clear `waiting_extractor` state. Confidence below 85% flags the field for my review.
-- **Queue, duplicates, search.** Uploads enter a local processing queue, repeats are caught by SHA-256 hash, and I search by issuer, number, key or filename.
+- **No invented fields.** What the extractor cannot read stays out. Without a vision key, photos and PDFs wait in a clear `waiting_extractor` state. Confidence below 85% flags the field for review.
+- **Queue, duplicates, search.** Uploads enter a local processing queue, repeats are caught by SHA-256 hash, with search by issuer, number, key or filename.
 
 ## Product
 
@@ -22,7 +22,7 @@ My document box for accounting. I drop an invoice, a payment slip (boleto) or a 
 - Export CSV (spreadsheet/import), JSON (with per-field confidence) and XML.
 - Billing by Pix, Mercado Pago and Stripe, with partial payment (pay part now) and 1–12 installments; signed webhooks.
 - Account with email confirmation and password recovery through SMTP.
-- UI in pt-BR, English and Spanish, first person, own components only (no native dialogs or selects).
+- UI in pt-BR, English and Spanish, no first person, own components only (no native dialogs or selects).
 
 ## Run it
 

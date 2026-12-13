@@ -17,15 +17,15 @@ test("landing, cadastro, extração, correção e exportação", async ({ page }
   page.on("pageerror", (err) => errors.push(err.message));
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /jogo a nota/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /nota, boleto e recibo na caixa/i })).toBeVisible();
   await expect(page.getByText("Folha de conferência")).toBeVisible();
-  await page.getByRole("button", { name: "Abrir minha caixa" }).click();
-  await page.getByLabel("Meu nome").fill("Edson");
-  await page.getByLabel("Nome do meu escritório").fill("Escritório Horizonte");
+  await page.getByRole("button", { name: "Abrir caixa" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill("Edson");
+  await page.getByLabel("Nome do escritório").fill("Escritório Horizonte");
   await page.getByLabel("E-mail").fill(`edson-${Date.now()}@exemplo.com.br`);
-  await page.getByLabel("Minha senha").fill("senha-forte-1");
-  await page.getByRole("button", { name: "Criar minha conta" }).click();
-  await expect(page.getByRole("button", { name: "Minha pilha" })).toBeVisible();
+  await page.getByLabel("Senha", { exact: true }).fill("senha-forte-1");
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByRole("button", { name: "Pilha", exact: true })).toBeVisible();
 
   await page.locator('input[type="file"]').setInputFiles({
     name: "nota-4812.xml", mimeType: "application/xml", buffer: Buffer.from(NFE_XML),
@@ -38,9 +38,9 @@ test("landing, cadastro, extração, correção e exportação", async ({ page }
   await numeroRow.getByRole("button", { name: "Corrigir" }).click();
   await page.getByLabel("Número", { exact: true }).fill("4813");
   await page.getByRole("button", { name: "Guardar correção" }).click();
-  await expect(page.getByText("corrigido por mim")).toBeVisible();
+  await expect(page.getByText("corrigido manualmente")).toBeVisible();
 
-  await page.getByRole("button", { name: "Fechar minha conferência" }).click();
+  await page.getByRole("button", { name: "Fechar conferência" }).click();
   await expect(page.getByText("Prontos").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Exportar" }).click();
