@@ -1,0 +1,10 @@
+{
+  "name": "factura-es",
+  "kind": "text",
+  "input": "FACTURA nº 88\nProveedor: Papel Sur SL\nFecha de emision: 05/01/2026\nImporte total: 640,00 EUR",
+  "expected": {
+    "valor_total": "640.00",
+    "moeda": "EUR"
+  },
+  "needsReview": false
+}

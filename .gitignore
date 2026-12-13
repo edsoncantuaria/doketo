@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-web/
+capturas/
+test-results/
+data/
+.env
+*.db
+*.db-*

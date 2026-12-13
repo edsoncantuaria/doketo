@@ -1,0 +1,15 @@
+{
+  "name": "nfe-xml",
+  "kind": "xml",
+  "input": "<?xml version=\"1.0\"?><nfeProc><NFe><infNFe Id=\"NFe35260111222333000181550010000048121000048125\"><ide><nNF>4812</nNF><serie>1</serie><dhEmi>2026-01-10T09:30:00-03:00</dhEmi></ide><emit><CNPJ>11222333000181</CNPJ><xNome>Papelaria Central LTDA</xNome></emit><dest><xNome>Escritorio Horizonte</xNome></dest><total><ICMSTot><vNF>1284.90</vNF><vTotTrib>231.28</vTotTrib></ICMSTot></total></infNFe></NFe></nfeProc>",
+  "expected": {
+    "tipo": "nfe",
+    "emitente": "Papelaria Central LTDA",
+    "documento_emitente": "11222333000181",
+    "numero": "4812",
+    "valor_total": "1284.90",
+    "valor_impostos": "231.28",
+    "data_emissao": "2026-01-10"
+  },
+  "needsReview": false
+}

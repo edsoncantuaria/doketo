@@ -1,0 +1,10 @@
+{
+  "name": "boleto-dv-invalido",
+  "kind": "text",
+  "input": "Linha digitavel: 23791234546789012345767890123457313270000128491",
+  "expected": {},
+  "needsReview": true,
+  "reviewFields": [
+    "linha_digitavel"
+  ]
+}

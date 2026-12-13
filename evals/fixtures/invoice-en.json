@@ -1,0 +1,12 @@
+{
+  "name": "invoice-en",
+  "kind": "text",
+  "input": "INVOICE #A-102\nSupplier: Northwind Traders\nIssue date: 2026-01-05\nAmount due: US$ 1,284.90",
+  "expected": {
+    "tipo": "fatura",
+    "valor_total": "1284.90",
+    "moeda": "USD",
+    "data_emissao": "2026-01-05"
+  },
+  "needsReview": false
+}

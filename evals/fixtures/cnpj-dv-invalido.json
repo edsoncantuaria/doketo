@@ -1,0 +1,12 @@
+{
+  "name": "cnpj-dv-invalido",
+  "kind": "text",
+  "input": "Fatura\nCNPJ 11.222.333/0001-82\nTotal: R$ 10,00",
+  "expected": {
+    "valor_total": "10.00"
+  },
+  "needsReview": true,
+  "reviewFields": [
+    "documento_emitente"
+  ]
+}

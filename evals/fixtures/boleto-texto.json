@@ -1,0 +1,12 @@
+{
+  "name": "boleto-texto",
+  "kind": "text",
+  "input": "Beneficiario: Papelaria Central LTDA\nLinha digitavel: 23791234546789012345767890123457313270000128490",
+  "expected": {
+    "tipo": "boleto",
+    "valor_total": "1284.90",
+    "data_vencimento": "2026-01-15",
+    "moeda": "BRL"
+  },
+  "needsReview": false
+}
