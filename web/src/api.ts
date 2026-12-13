@@ -49,7 +49,7 @@ export function fileToBase64(file: File): Promise<string> {
       const result = String(reader.result ?? "");
       resolve(result.includes(",") ? result.slice(result.indexOf(",") + 1) : result);
     };
-    reader.onerror = () => reject(new Error("Não consegui ler esse arquivo."));
+    reader.onerror = () => reject(new Error("Não foi possível ler esse arquivo."));
     reader.readAsDataURL(file);
   });
 }
@@ -58,7 +58,7 @@ export function photoToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(new Error("Não consegui ler essa foto."));
+    reader.onerror = () => reject(new Error("Não foi possível ler essa foto."));
     reader.readAsDataURL(file);
   });
 }

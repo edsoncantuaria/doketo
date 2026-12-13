@@ -101,7 +101,7 @@ export async function createCheckout(
      installments, checkout_url, pix_code, external_id, created_at) VALUES (?, ?, ?, ?, 'pending', ?, 0, ?, ?, ?, ?, ?)`,
     subId, company.id, plan, provider, amountCents, installments, checkoutUrl, code, externalId, nowIso());
   const row = db.get<SubscriptionRow>(`SELECT ${COLS} FROM subscriptions WHERE id = ?`, subId);
-  if (!row) throw new HttpError(500, "Não consegui gravar a cobrança.");
+  if (!row) throw new HttpError(500, "Não foi possível gravar a cobrança.");
   return row;
 }
 

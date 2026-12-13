@@ -86,7 +86,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
   }
   function docOr404(companyId: string, docId: string): DocRow {
     const doc = db.get<DocRow>(`SELECT ${DOC_COLS} FROM documents WHERE id = ? AND company_id = ?`, docId, companyId);
-    if (!doc) throw new HttpError(404, "Não achei esse documento na sua caixa.");
+    if (!doc) throw new HttpError(404, "Documento não encontrado nesta caixa.");
     return doc;
   }
   function fieldsOf(docId: string) {
@@ -158,9 +158,9 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
   app.post("/api/auth/register", async (c) => {
     limitAuth(c);
     const body = z.object({
-      name: z.string().min(2, "Me diga o seu nome."), email: z.string().email("E-mail inválido."),
+      name: z.string().min(2, "Informe o nome."), email: z.string().email("E-mail inválido."),
       password: z.string().min(8, "Use uma senha com pelo menos 8 caracteres."),
-      companyName: z.string().min(2, "Me diga o nome do seu escritório."),
+      companyName: z.string().min(2, "Informe o nome do escritório."),
       locale: z.enum(["pt-BR", "en", "es"]).default("pt-BR"),
     }).parse(await c.req.json());
     const email = body.email.toLowerCase();
@@ -284,7 +284,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       email: z.string().email(), role: z.enum(["viewer", "editor", "admin"]),
     }).parse(await c.req.json());
     const user = db.get<User>(`SELECT ${USER_COLS} FROM users WHERE email = ?`, body.email.toLowerCase());
-    if (!user) throw new HttpError(404, "Não achei uma conta com este e-mail. Peça para a pessoa criar a conta primeiro.");
+    if (!user) throw new HttpError(404, "Nenhuma conta com este e-mail foi encontrada. Peça para a pessoa criar a conta primeiro.");
     db.run("INSERT INTO members (company_id, user_id, role) VALUES (?, ?, ?) ON CONFLICT(company_id, user_id) DO UPDATE SET role = excluded.role",
       s.company.id, user.id, body.role);
     audit(s.company.id, s.user.id, "member.add", body.email);
@@ -300,7 +300,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
   app.post("/api/clients", async (c) => {
     const s = session(c); requireRole(s, "editor");
     const body = z.object({
-      name: z.string().min(2, "Me diga o nome do cliente."), taxId: z.string().max(20).default(""),
+      name: z.string().min(2, "Informe o nome do cliente."), taxId: z.string().max(20).default(""),
       email: z.string().email().or(z.literal("")).default(""), photo: photoField.default(""),
     }).parse(await c.req.json());
     const clientId = id("cli");
@@ -316,7 +316,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       email: z.string().email().or(z.literal("")).optional(), photo: photoField.optional(),
     }).parse(await c.req.json());
     const existing = db.get("SELECT id FROM clients WHERE id = ? AND company_id = ?", c.req.param("id"), s.company.id);
-    if (!existing) throw new HttpError(404, "Não achei esse cliente.");
+    if (!existing) throw new HttpError(404, "Cliente não encontrado.");
     db.run(`UPDATE clients SET name = COALESCE(?, name), tax_id = COALESCE(?, tax_id),
       email = COALESCE(?, email), photo = COALESCE(?, photo) WHERE id = ?`,
       body.name ?? null, body.taxId?.replace(/\D/g, "") ?? null, body.email ?? null, body.photo ?? null, c.req.param("id"));
@@ -357,12 +357,12 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     const duplicate = db.get<DocRow>(`SELECT ${DOC_COLS} FROM documents WHERE company_id = ? AND hash = ?`, s.company.id, hash);
     if (duplicate) {
       return c.json({
-        error: `Esse arquivo já está na sua caixa como "${duplicate.filename}". Não dupliquei.`,
+        error: `Esse arquivo já está na sua caixa como "${duplicate.filename}". Nada foi duplicado.`,
         existingId: duplicate.id,
       }, 409);
     }
     if (body.clientId && !db.get("SELECT id FROM clients WHERE id = ? AND company_id = ?", body.clientId, s.company.id)) {
-      throw new HttpError(404, "Não achei esse cliente.");
+      throw new HttpError(404, "Cliente não encontrado.");
     }
     writeFileSync(join(deps.dataDir, "files", `${hash}.bin`), bytes);
     const docId = id("doc");
@@ -456,7 +456,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     const doc = docOr404(s.company.id, c.req.param("id"));
     const pending = fieldsOf(doc.id).filter((f) => f.status === "review");
     if (pending.length > 0) {
-      throw new HttpError(409, `Ainda tenho ${pending.length} campo(s) incerto(s). Corrija ou confirme campo a campo antes de fechar.`);
+      throw new HttpError(409, `Ainda há ${pending.length} campo(s) incerto(s). Corrija ou confirme campo a campo antes de fechar.`);
     }
     db.run("UPDATE documents SET status = 'done', needs_review = 0, reviewed_at = ? WHERE id = ?", nowIso(), doc.id);
     audit(s.company.id, s.user.id, "document.confirm", doc.filename);
