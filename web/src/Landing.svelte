@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Dict, Locale } from "./i18n";
   import { money } from "./api";
+  import LangSwitch from "./LangSwitch.svelte";
   let { t, locale, onLocale, onAuth }: {
     t: Dict; locale: Locale;
     onLocale: (locale: Locale) => void;
@@ -30,12 +31,7 @@
   <header class="land-top">
     <div class="brand"><span class="brand-mark" aria-hidden="true">Ex</span>Exvia</div>
     <div class="spacer"></div>
-    <nav class="lang-row" aria-label={t.language}>
-      {#each ["pt-BR", "en", "es"] as lang (lang)}
-        <button type="button" class:active={locale === lang}
-          onclick={() => onLocale(lang as Locale)}>{lang === "pt-BR" ? "PT" : lang.toUpperCase()}</button>
-      {/each}
-    </nav>
+    <LangSwitch value={locale} label={t.language} onchange={(v) => onLocale(v as Locale)} />
     <button type="button" class="btn ghost" onclick={() => onAuth("login")}>{t.heroLogin}</button>
   </header>
 

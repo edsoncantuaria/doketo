@@ -4,6 +4,7 @@
   import Modal from "./Modal.svelte";
   import PhotoPick from "./PhotoPick.svelte";
   import Select from "./Select.svelte";
+  import LangSwitch from "./LangSwitch.svelte";
 
   let { t, locale, view, me, clients, onChanged, notify }: {
     t: Dict; locale: Locale; view: string; me: Me; clients: ClientItem[];
@@ -227,11 +228,7 @@
       <PhotoPick label={t.logo} bind:value={companyLogo} addLabel={t.addPhoto} removeLabel={t.removePhoto} fallback={companyName} />
       <PhotoPick label={t.companyPhoto} bind:value={companyPhoto} addLabel={t.addPhoto} removeLabel={t.removePhoto} fallback={companyName} />
       <PhotoPick label={t.myPhoto} bind:value={myPhoto} addLabel={t.addPhoto} removeLabel={t.removePhoto} fallback={myName} />
-      <Select label={t.language} bind:value={myLocale} options={[
-        { value: "pt-BR", label: "Português (BR)" },
-        { value: "en", label: "English" },
-        { value: "es", label: "Español" },
-      ]} />
+      <LangSwitch label={t.language} bind:value={myLocale} wide />
     </div>
     <div class="row-actions">
       <button type="button" class="btn" disabled={busy} onclick={saveSettings}>{t.saveSettings}</button>
