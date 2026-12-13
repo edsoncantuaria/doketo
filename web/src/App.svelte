@@ -7,6 +7,7 @@
     type ClientItem, type DocDetail, type DocItem, type Me,
   } from "./api";
   import Landing from "./Landing.svelte";
+  import Modal from "./Modal.svelte";
   import Panels from "./Panels.svelte";
   import Review from "./Review.svelte";
   import Select from "./Select.svelte";
@@ -25,6 +26,7 @@
   let typeFilter = $state("");
   let query = $state("");
   let uploadClientId = $state("");
+  let uploadModal = $state(false);
   let toast = $state("");
   let toastError = $state(false);
   let busy = $state(false);
@@ -274,6 +276,10 @@
         <span>{me.company.name} · {me.plans[me.company.plan]?.name ?? me.company.plan}</span>
       </div>
       <div class="spacer"></div>
+      {#if !me.visionConfigured}
+        <button type="button" class="vision-badge" title={t.visionOff}
+          onclick={() => { view = "settings"; }}>{t.visionOffBadge}</button>
+      {/if}
       {#if me.user.avatar}<img class="avatar" src={me.user.avatar} alt={me.user.name} />{/if}
       <span>{me.user.name}</span>
       <button type="button" class="btn ghost" onclick={logout}>{t.logout}</button>
@@ -282,28 +288,23 @@
     {#if view === "stack"}
       <div class="app-body">
         <aside class="stack-col" aria-label={t.stack}>
-          <button type="button" class="upload-box" disabled={busy} onclick={() => fileInput.click()}>
+          <button type="button" class="upload-box" disabled={busy} onclick={() => { uploadModal = true; }}>
             <strong><Icon name="upload" /> {t.upload}</strong>
             <span>{t.uploadHint}</span>
           </button>
           <input bind:this={fileInput} class="visually-hidden" type="file" multiple
             accept="image/png,image/jpeg,image/webp,application/pdf,application/xml,text/xml,text/plain,.xml,.txt"
             onchange={onFiles} />
-          <div style="margin-top:12px">
-            <Select label={t.client} bind:value={uploadClientId} options={[
-              { value: "", label: t.noClient },
-              ...clients.map((client) => ({ value: client.id, label: client.name })),
-            ]} />
-          </div>
           <input class="search-input" type="search" placeholder={t.search} bind:value={query}
             oninput={() => { void loadDocuments(); }} aria-label={t.search} />
           <Select label={t.status} bind:value={statusFilter} onchange={() => { void loadDocuments(); }} options={filters} />
-          <Select label={t.type} bind:value={typeFilter} onchange={() => { void loadDocuments(); }} options={[
-            { value: "", label: t.all },
-            { value: "nfe", label: t.nfe }, { value: "nfse", label: t.nfse },
-            { value: "boleto", label: t.boleto }, { value: "recibo", label: t.recibo },
-            { value: "fatura", label: t.fatura }, { value: "outro", label: t.outro },
-          ]} />
+          <div class="type-chips" role="group" aria-label={t.type}>
+            {#each [["", t.all], ["nfe", t.nfe], ["nfse", t.nfse], ["boleto", t.boleto], ["recibo", t.recibo], ["fatura", t.fatura], ["outro", t.outro]] as [value, label] (value)}
+              <button type="button" class="chip" class:active={typeFilter === value}
+                aria-pressed={typeFilter === value}
+                onclick={() => { typeFilter = value; void loadDocuments(); }}>{label}</button>
+            {/each}
+          </div>
           <div class="doc-stack" style="margin-top:14px">
             {#each documents as doc (doc.id)}
               <button type="button" class="doc-item" class:selected={doc.id === selectedId}
@@ -319,15 +320,17 @@
                 <span class="doc-meta">{doc.filename}{doc.clientName ? ` · ${doc.clientName}` : ""}</span>
               </button>
             {/each}
-            {#if documents.length === 0}<p class="empty">{t.emptyStack}</p><button type="button" class="btn" onclick={() => fileInput.click()}>{t.upload}</button>{/if}
+            {#if documents.length === 0}<p class="empty">{t.emptyStack}</p><button type="button" class="btn" onclick={() => { uploadModal = true; }}>{t.upload}</button>{/if}
           </div>
         </aside>
         <main class="main-col">
-          {#if !me.visionConfigured}<p class="notice-compact" role="note">{t.visionOff}</p>{/if}
           {#if detail}
             <Review {t} {locale} {detail} onChanged={refresh} {notify} />
           {:else}
-            <p class="empty">{t.selectDoc}</p>
+            <div class="empty">
+              <p>{t.selectDoc}</p>
+              <button type="button" class="btn" onclick={() => { uploadModal = true; }}>{t.upload}</button>
+            </div>
           {/if}
         </main>
       </div>
@@ -344,6 +347,21 @@
       {/each}
     </nav>
   </div>
+{/if}
+
+{#if uploadModal}
+  <Modal title={t.upload} onclose={() => { uploadModal = false; }}>
+    <p class="muted">{t.uploadHint}</p>
+    <Select label={t.client} bind:value={uploadClientId} options={[
+      { value: "", label: t.noClient },
+      ...clients.map((client) => ({ value: client.id, label: client.name })),
+    ]} />
+    <div class="row-actions">
+      <button type="button" class="btn" disabled={busy}
+        onclick={() => { uploadModal = false; fileInput.click(); }}>{t.chooseFiles}</button>
+      <button type="button" class="btn ghost" onclick={() => { uploadModal = false; }}>{t.cancel}</button>
+    </div>
+  </Modal>
 {/if}
 
 {#if toast}

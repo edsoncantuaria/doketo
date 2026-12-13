@@ -294,3 +294,9 @@ strong, b { font-weight: 600; }
 .menu-pop a,.menu-pop button{text-align:left;padding:8px 10px;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;border-radius:4px;cursor:pointer}
 .menu-pop a:hover,.menu-pop button:hover{background:var(--bg)}
 .menu-pop .danger{color:var(--err)}
+
+.vision-badge{border:1px solid var(--warn);color:var(--warn);background:var(--surface);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;white-space:nowrap}
+.type-chips{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:10px}
+.field-row.warn{border:1px solid var(--warn);border-radius:6px;padding:8px 10px;margin:6px 0}
+.corrections-toggle{font-weight:600;color:var(--ink);padding:6px 0}
+.empty p{margin:0 0 12px}

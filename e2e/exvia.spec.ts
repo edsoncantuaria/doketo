@@ -39,13 +39,17 @@ test("landing, cadastro, extração, correção e exportação", async ({ page }
   await page.getByLabel("Número", { exact: true }).fill("4813");
   await page.getByRole("button", { name: "Guardar correção" }).click();
   await expect(page.getByText("corrigido manualmente")).toBeVisible();
+  await expect(page.locator(".corrections ul")).toHaveCount(0);
+  await page.getByRole("button", { name: /Correções/ }).click();
+  await expect(page.locator(".corrections ul")).toBeVisible();
 
   await page.getByRole("button", { name: "Fechar conferência" }).click();
   await expect(page.getByText("Prontos").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Exportar" }).click();
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Baixar CSV" }).click();
+  await expect(page.getByRole("button", { name: "Visão desligada" })).toBeVisible();
+  await page.getByRole("link", { name: "Baixar", exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toContain("exvia-documentos.csv");
   expect(errors).toEqual([]);
