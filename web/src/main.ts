@@ -1,5 +1,7 @@
 import { mount } from "svelte";
-import "@fontsource-variable/inter";
+import "@fontsource/fira-sans/400.css";
+import "@fontsource/fira-sans/600.css";
+import "@fontsource/fira-sans/800.css";
 import App from "./App.svelte";
 import "./styles.css";
 
