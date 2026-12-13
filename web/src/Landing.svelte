@@ -28,7 +28,7 @@
 
 <div class="landing">
   <header class="land-top">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">▦</span>Exvia</div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">Ex</span>Exvia</div>
     <div class="spacer"></div>
     <nav class="lang-row" aria-label={t.language}>
       {#each ["pt-BR", "en", "es"] as lang (lang)}
@@ -44,7 +44,7 @@
     <h1>{t.heroTitle}</h1>
     <p>{t.heroBody}</p>
     <div class="hero-actions">
-      <button type="button" class="btn lime" onclick={() => onAuth("register")}>{t.heroCta}</button>
+      <button type="button" class="btn" onclick={() => onAuth("register")}>{t.heroCta}</button>
       <span class="hero-note">{t.heroNote}</span>
     </div>
   </section>
@@ -90,7 +90,7 @@
             <li>{plan.seats} {t.seats}</li>
             <li>CSV · JSON · XML</li>
           </ul>
-          <button type="button" class="btn lime" onclick={() => onAuth("register")}>{t.choosePlan}</button>
+          <button type="button" class="btn" onclick={() => onAuth("register")}>{t.choosePlan}</button>
         </article>
       {/each}
     </div>

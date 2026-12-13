@@ -5,7 +5,7 @@
 My document box for accounting. I drop an invoice, a payment slip (boleto) or a receipt — photo, PDF, NF-e/NFS-e XML or text — and Exvia extracts each field with **confidence and origin**. What is uncertain, I review side by side with the document, correct it (audited), and export CSV, JSON or XML for accounting.
 
 ![Review sheet: document next to marked fields with a confidence ruler](capturas/revisao-1440.png)
-![Landing in deep forest green with the review sheet](capturas/landing-1440.png)
+![Landing with the review sheet as a table](capturas/landing-1440.png)
 ![Export to CSV, JSON and XML](capturas/exportar-1440.png)
 
 ## How extraction works

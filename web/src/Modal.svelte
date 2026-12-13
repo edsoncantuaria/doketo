@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "./Icon.svelte";
   import type { Snippet } from "svelte";
   let { title, onclose, children }: {
     title: string; onclose: () => void; children: Snippet;
@@ -10,7 +11,7 @@
     onclick={(event) => event.stopPropagation()} onkeydown={(event) => { if (event.key === "Escape") onclose(); }}>
     <div class="modal-head">
       <h2>{title}</h2>
-      <button type="button" class="icon-btn" aria-label="Fechar" onclick={onclose}>✕</button>
+      <button type="button" class="icon-btn" aria-label="Fechar" onclick={onclose}><Icon name="close" /></button>
     </div>
     {@render children()}
   </div>

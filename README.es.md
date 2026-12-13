@@ -5,7 +5,7 @@
 Mi caja de documentos fiscales para contabilidad. Tiro factura, boleto y recibo — foto, PDF, XML de NF-e/NFS-e o texto — y Exvia extrae cada campo con **confianza y origen**. Lo incierto lo reviso lado a lado con el documento, lo corrijo (con auditoría) y exporto CSV, JSON o XML para contabilidad.
 
 ![Hoja de revisión: documento junto a los campos marcados con regla de confianza](capturas/revisao-1440.png)
-![Landing en verde bosque profundo con la hoja de revisión](capturas/landing-1440.png)
+![Landing con la hoja de revisión en tabla](capturas/landing-1440.png)
 ![Exportación en CSV, JSON y XML](capturas/exportar-1440.png)
 
 ## Cómo funciona la extracción

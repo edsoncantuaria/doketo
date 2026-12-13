@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "./Icon.svelte";
   import { onMount } from "svelte";
   import { dictionaries, type Locale } from "./i18n";
   import {
@@ -222,7 +223,7 @@
 {:else if screen === "auth"}
   <div class="auth-wrap">
     <div class="auth-card">
-      <div class="brand" style="color:var(--field)"><span class="brand-mark" style="border-color:var(--field);color:var(--field)" aria-hidden="true">▦</span>Exvia</div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">Ex</span>Exvia</div>
       <h1>{authMode === "register" ? t.register : authMode === "login" ? t.login : authMode === "forgot" ? t.forgot : t.resetTitle}</h1>
       <p class="muted">{t.tagline}</p>
       <form onsubmit={submitAuth}>
@@ -267,7 +268,7 @@
 {:else if me}
   <div class="app-shell">
     <header class="app-top">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">▦</span>Exvia</div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">Ex</span>Exvia</div>
       <div class="company">
         {#if me.company.logo}<img class="avatar" src={me.company.logo} alt={me.company.name} />{/if}
         <span>{me.company.name} · {me.plans[me.company.plan]?.name ?? me.company.plan}</span>
@@ -282,7 +283,7 @@
       <div class="app-body">
         <aside class="stack-col" aria-label={t.stack}>
           <button type="button" class="upload-box" disabled={busy} onclick={() => fileInput.click()}>
-            <strong>＋ {t.upload}</strong>
+            <strong><Icon name="upload" /> {t.upload}</strong>
             <span>{t.uploadHint}</span>
           </button>
           <input bind:this={fileInput} class="visually-hidden" type="file" multiple
@@ -344,7 +345,7 @@
     <nav class="bottom-bar" aria-label="Exvia">
       {#each nav as item (item.key)}
         <button type="button" class:active={view === item.key}
-          onclick={() => { view = item.key; }}>{item.label}</button>
+          onclick={() => { view = item.key; }}><Icon name={item.key} />{item.label}</button>
       {/each}
     </nav>
   </div>

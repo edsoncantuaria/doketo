@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "./Icon.svelte";
   interface Option { value: string; label: string }
   let { value = $bindable(""), options, label, onchange }: {
     value?: string; options: Option[]; label: string;
@@ -17,7 +18,7 @@
   <span class="field-label">{label}</span>
   <button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded={open}
     onclick={() => { open = !open; }}>
-    <span>{current?.label ?? ""}</span><span aria-hidden="true">▾</span>
+    <span>{current?.label ?? ""}</span><Icon name="chevron" />
   </button>
   {#if open}
     <div class="select-menu" role="listbox" aria-label={label}>
