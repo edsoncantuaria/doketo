@@ -17,6 +17,7 @@
   let busy = $state(false);
   let showOriginal = $state(false);
   let showActions = $state(false);
+  let showCorrections = $state(false);
 
   const doc = $derived(detail.document);
   const isImage = $derived(doc.mime.startsWith("image/"));
@@ -147,13 +148,18 @@
     </div>
     {#if detail.corrections.length > 0}
       <div class="corrections">
-        <h3>{t.corrections}</h3>
+        <button type="button" class="link-btn corrections-toggle" aria-expanded={showCorrections}
+          onclick={() => { showCorrections = !showCorrections; }}>
+          {t.corrections} ({detail.corrections.length}) {showCorrections ? "▾" : "▸"}
+        </button>
+        {#if showCorrections}
         <ul>
           {#each detail.corrections as correction (correction.createdAt + correction.key)}
             <li>{fieldLabel(correction.key)}: “{correction.oldValue || "—"}” → “{correction.newValue}”
               · {correction.userName} · {dateFmt(correction.createdAt, locale)}</li>
           {/each}
         </ul>
+        {/if}
       </div>
     {/if}
   </section>

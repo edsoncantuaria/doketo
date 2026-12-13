@@ -19,6 +19,7 @@
   let clientEmail = $state("");
   let clientPhoto = $state("");
   let exportScope = $state("");
+  let exportFormat = $state("csv");
   let jobs = $state<Array<Record<string, string | number>>>([]);
   let audit = $state<Array<Record<string, string>>>([]);
   let members = $state<Array<Record<string, string>>>([]);
@@ -118,10 +119,15 @@
           <strong>{client.name}</strong>
           <div class="muted">{client.taxId || "—"} · {client.documents} {t.documentsWord}</div>
         </div>
-        <button type="button" class="btn ghost" onclick={() => openClient(client)}>{t.correct}</button>
+        <button type="button" class="btn ghost" onclick={() => openClient(client)}>{t.edit}</button>
       </div>
     {/each}
-    {#if clients.length === 0}<p class="empty">{t.emptyStack}</p>{/if}
+    {#if clients.length === 0}
+      <div class="empty">
+        <p>{t.emptyClients}</p>
+        <button type="button" class="btn" onclick={() => openClient(null)}>{t.newClient}</button>
+      </div>
+    {/if}
   </section>
 {/if}
 
@@ -134,17 +140,17 @@
       { value: "done", label: t.exportDone },
       { value: "review", label: t.review },
     ]} />
-    <div class="export-grid">
-      {#each ["csv", "json", "xml"] as format (format)}
-        <div class="export-card">
-          <b>{format.toUpperCase()}</b>
-          <span class="muted">exvia-documentos.{format}</span>
-          <div class="row-actions">
-            <a class="btn" href={`/api/export?format=${format}${exportScope ? `&status=${exportScope}` : ""}`}
-              download>{t.download} {format.toUpperCase()}</a>
-          </div>
-        </div>
-      {/each}
+    <div class="form-grid">
+      <Select label={t.format} bind:value={exportFormat} options={[
+        { value: "csv", label: "CSV" },
+        { value: "json", label: "JSON" },
+        { value: "xml", label: "XML" },
+      ]} />
+    </div>
+    <div class="row-actions">
+      <a class="btn" href={`/api/export?format=${exportFormat}${exportScope ? `&status=${exportScope}` : ""}`}
+        download>{t.download}</a>
+      <span class="muted">exvia-documentos.{exportFormat}</span>
     </div>
   </section>
 {/if}
@@ -175,7 +181,7 @@
 
 {#if view === "billing"}
   <section class="panel">
-    <h2>{t.billingTitle}: {me.plans[me.company.plan]?.name ?? me.company.plan}</h2>
+    <h2>{t.billing}: {me.plans[me.company.plan]?.name ?? me.company.plan}</h2>
     <div class="form-grid">
       <Select label={t.billingTitle} bind:value={plan} options={
         Object.entries(me.plans).map(([key, info]) => ({
