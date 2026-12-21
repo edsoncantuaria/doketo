@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
-const NAME = "Exvia";
+const NAME = "Doketo";
 const out = "web/public";
 mkdirSync(out, { recursive: true });
 const source = readFileSync("node_modules/@lucide/svelte/dist/icons/scan-text.svelte", "utf8");

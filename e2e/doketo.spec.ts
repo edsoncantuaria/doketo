@@ -107,7 +107,7 @@ test("jornada: cliente com foto, XML com DV inválido, correção auditada, expo
     const download = page.waitForEvent("download");
     await page.getByRole("link", { name: "Baixar arquivo" }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toContain(`exvia-documentos.${format.toLowerCase()}`);
+    expect(file.suggestedFilename()).toContain(`doketo-documentos.${format.toLowerCase()}`);
     const path = await file.path();
     const text = (await import("node:fs")).readFileSync(path, "utf8");
     expect(text).toContain("11222333000181");

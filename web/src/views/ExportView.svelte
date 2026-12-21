@@ -35,7 +35,7 @@
       {#if inReview > 0}<b class="warn-text"> {fmt(inReview === 1 ? t.exportWarnReviewOne : t.exportWarnReview, { n: inReview })}</b>{/if}</p>
     <div class="actions" style="margin-top:0">
       <a class="btn" href={url} download aria-disabled={matching.length === 0} onclick={() => notify(t.exportedToast)}><Download class="icon sm" />{t.download}</a>
-      <span class="muted mono">exvia-documentos.{format}</span>
+      <span class="muted mono">doketo-documentos.{format}</span>
     </div>
   </div>
 </div>

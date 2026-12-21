@@ -1,4 +1,4 @@
-# Exvia
+# Doketo
 
 Caja de documentos fiscales para la contabilidad. Factura, boleto y recibo entran por foto, PDF, XML de NF-e/NFS-e o texto; cada campo sale con **confianza** y **origen**, la revisión es lado a lado y la exportación sale en CSV, JSON o XML.
 
