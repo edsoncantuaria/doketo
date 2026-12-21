@@ -21,5 +21,5 @@ const app = createApp({
 });
 const port = Number(process.env.PORT ?? 4189);
 serve({ fetch: app.fetch, port }, () => {
-  process.stdout.write(`Exvia ouvindo na porta ${port}\n`);
+  process.stdout.write(`Doketo ouvindo na porta ${port}\n`);
 });

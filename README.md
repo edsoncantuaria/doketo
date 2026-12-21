@@ -1,4 +1,4 @@
-# Exvia
+# Doketo
 
 Tax document box for accounting. Invoices, payment slips and receipts come in as photo, PDF, NF-e/NFS-e XML or text; every field comes out with **confidence** and **origin**, review is side by side and export goes out as CSV, JSON or XML.
 

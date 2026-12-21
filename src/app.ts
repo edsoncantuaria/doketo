@@ -83,7 +83,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     db.run("INSERT INTO auth_tokens (id, user_id, kind, token_hash, expires_at, used_at) VALUES (?, ?, ?, ?, ?, NULL)",
       id("atk"), user.id, kind, sha256(plain), new Date(Date.now() + 3600_000).toISOString());
     const base = process.env.APP_URL ?? "http://localhost:4189";
-    const subject = kind === "verify" ? "Confirme o seu e-mail na Exvia" : "Recuperar senha na Exvia";
+    const subject = kind === "verify" ? "Confirme o seu e-mail na Doketo" : "Recuperar senha na Doketo";
     await deps.mailer.send(user.email, subject,
       `Olá, ${user.name}. Abra ${base}/?${kind}=${plain} em até 1 hora. Se não foi você, ignore este e-mail.`);
   }
@@ -155,7 +155,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     timer.unref();
   }
   app.get("/api/health", (c) => c.json({
-    ok: true, service: "exvia", visionConfigured: deps.vision.configured,
+    ok: true, service: "doketo", visionConfigured: deps.vision.configured,
     visionModel: deps.vision.configured ? deps.vision.model : "",
   }));
   app.post("/api/auth/register", async (c) => {

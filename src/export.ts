@@ -53,7 +53,7 @@ app.get("/api/export", (c) => {
   audit(s.company.id, s.user.id, "export", `${format} ${records.length} documentos`);
   if (format === "json") {
     return new Response(JSON.stringify({ gerado_em: nowIso(), documentos: records }, null, 2), {
-      headers: { "Content-Type": "application/json", "Content-Disposition": "attachment; filename=exvia-documentos.json" },
+      headers: { "Content-Type": "application/json", "Content-Disposition": "attachment; filename=doketo-documentos.json" },
     });
   }
   if (format === "xml") {
@@ -64,8 +64,8 @@ app.get("/api/export", (c) => {
         .map(([k, v]) => `    <${k}>${esc(String(v))}</${k}>`).join("\n");
       return `  <documento>\n${inner}\n  </documento>`;
     }).join("\n");
-    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<exvia gerado_em="${nowIso()}">\n${body}\n</exvia>\n`, {
-      headers: { "Content-Type": "application/xml", "Content-Disposition": "attachment; filename=exvia-documentos.xml" },
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<doketo gerado_em="${nowIso()}">\n${body}\n</doketo>\n`, {
+      headers: { "Content-Type": "application/xml", "Content-Disposition": "attachment; filename=doketo-documentos.xml" },
     });
   }
   const columns = ["id", "arquivo", "cliente", "status", "tipo", ...FIELD_KEYS, "revisado_em"];
@@ -79,7 +79,7 @@ app.get("/api/export", (c) => {
     lines.push(columns.map((col) => cell(flat[col])).join(";"));
   }
   return new Response(`\uFEFF${lines.join("\n")}\n`, {
-    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=exvia-documentos.csv" },
+    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=doketo-documentos.csv" },
   });
 });
 }

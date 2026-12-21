@@ -1,4 +1,4 @@
-# Exvia
+# Doketo
 
 Caixa de documentos fiscais para a contabilidade. Nota fiscal, boleto e recibo entram por foto, PDF, XML de NF-e/NFS-e ou texto; cada campo sai com **confiança** e **origem**, a revisão é lado a lado e a exportação sai em CSV, JSON ou XML.
 
