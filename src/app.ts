@@ -521,7 +521,8 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       if (path.startsWith(deps.staticDir ?? "") && existsSync(path) && statSync(path).isFile()) {
         const types: Record<string, string> = {
           ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
-          ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2",
+          ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff",
+          ".webmanifest": "application/manifest+json", ".ico": "image/x-icon",
         };
         return new Response(readFileSync(path), {
           headers: { "Content-Type": types[extname(path)] ?? "application/octet-stream" },
