@@ -1,58 +1,55 @@
 # Exvia
 
+Tax document box for accounting. Invoices, payment slips and receipts come in as photo, PDF, NF-e/NFS-e XML or text; every field comes out with **confidence** and **origin**, review is side by side and export goes out as CSV, JSON or XML.
+
+![Reading tray](capturas/bandeja-revisao-1440.png)
+
 [Português](README.pt-BR.md) · [Español](README.es.md)
 
-Tax document box for accounting. An invoice, a payment slip (boleto) or a receipt — photo, PDF, NF-e/NFS-e XML or text — goes in and Exvia extracts each field with **confidence and origin**. What is uncertain stays flagged for side-by-side review with the document, correction (audited) and CSV, JSON or XML export for accounting.
+## What it does
 
-![Review sheet: document next to marked fields with a confidence ruler](capturas/revisao-1440.png)
-![Landing with the review sheet as a table](capturas/landing-1440.png)
-![Export to CSV, JSON and XML](capturas/exportar-1440.png)
+- **Deterministic reading**: NF-e/NFS-e XML field by field, payment slip line (check digit, amount, due date), company/personal tax IDs and access key with check digits, labeled text in pt/en/es.
+- **Photo and PDF** through a vision extractor (OpenRouter) configured by environment. Without a key the document waits in `waiting_extractor`, flagged on screen; no field is invented.
+- **Side-by-side review**: original with the read values marked, fields with confidence meter and origin; below 85% a field asks for review.
+- **Audited correction** (old and new value), field-by-field confirmation, archive with undo, reprocessing that never overwrites corrections, SHA-256 duplicate guard.
+- **Clients** with photo/logo, **export** as CSV/JSON/XML by client, type and state, **team** with viewer/editor/admin/owner roles, per-company isolation.
+- **Plan billing** by Pix, Mercado Pago or Stripe, partial amounts, 1–12 installments, cycle balance, receipt for what was paid and cancellation that preserves the paid amount; signed, idempotent webhooks.
+- Account with email confirmation and SMTP password recovery; UI in pt-BR, en and es.
 
-## How extraction works
+## Declared limits
 
-- **Deterministic first.** NF-e/NFS-e XML is parsed field by field. Boleto payment lines are decoded and check-digit validated (amount and due-date factor included). CNPJ, CPF and the NF-e access key are validated by their check digits. Text documents are read with labeled rules in pt-BR, English and Spanish.
-- **Vision for photos and PDFs.** Images go to an OpenRouter vision model chosen by environment (`OPENROUTER_API_KEY`, `OPENROUTER_VISION_MODEL`). Returned fields are re-validated locally; an invalid check digit drops confidence.
-- **No invented fields.** What the extractor cannot read stays out. Without a vision key, photos and PDFs wait in a clear `waiting_extractor` state. Confidence below 85% flags the field for review.
-- **Queue, duplicates, search.** Uploads enter a local processing queue, repeats are caught by SHA-256 hash, with search by issuer, number, key or filename.
+Not a replacement for the official XML or for a human check of uncertain fields. Photo and PDF depend on the vision key. Refunds are done directly with the provider. Domain, trademark search and deployment are out of scope.
 
-## Product
+## Screens
 
-- Clients with photo/logo, company logo and photo, member roles (viewer/editor/admin/owner).
-- Side-by-side review: original document next to marked fields, confidence ruler and origin per field; corrections keep old and new values.
-- Export CSV (spreadsheet/import), JSON (with per-field confidence) and XML.
-- Billing by Pix, Mercado Pago and Stripe, with partial payment (pay part now) and 1–12 installments; signed webhooks.
-- Account with email confirmation and password recovery through SMTP.
-- UI in pt-BR, English and Spanish, no first person, own components only (no native dialogs or selects).
+| Tray and review | Correction | Billing |
+|---|---|---|
+| ![](capturas/bandeja-revisao-1440.png) | ![](capturas/correcao-1440.png) | ![](capturas/cobranca-1440.png) |
 
-## Run it
+| Landing with live proof | Mobile |
+|---|---|
+| ![](capturas/landing-leitura-1440.png) | ![](capturas/sistema-390.png) |
 
-Requires Node 22.5+.
+## Run
 
 ```bash
-npm ci
-cp .env.example .env   # fill what you use; everything is optional to start
-npm run build
-npm start              # http://localhost:4189
+npm install
+cp .env.example .env   # fill only what you use
+npm run build && npm start   # http://localhost:4189
 ```
 
-Without `OPENROUTER_API_KEY`/`OPENROUTER_VISION_MODEL`, XML and text extraction work fully; photos and PDFs wait for the extractor. Without SMTP, password recovery fails visibly instead of pretending.
+Variables are listed in `.env.example`: `OPENROUTER_API_KEY` and `OPENROUTER_VISION_MODEL` (vision), `SMTP_*` (email), `PIX_KEY` and `PIX_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN` and `MERCADOPAGO_WEBHOOK_SECRET`, `COOKIE_SECURE=true` behind HTTPS, `EXVIA_DATA`/`EXVIA_DB` (data folder and SQLite file; backup is copying that folder). Without keys the feature fails visibly and honestly.
 
-## Verify
+## Validation
 
 ```bash
-npm run check     # typecheck (server + Svelte) and lint
-npm test          # parsers, check digits, full flow, billing webhook
-npm run evals     # gold-fixture extraction evals
-npm run test:e2e  # Playwright: landing → register → extract → correct → export, 4 widths
+npm run check      # server + web types and eslint
+npm test           # parsers, API, isolation, billing, correction
+npm run test:e2e   # full browser journey
+npm run evals      # extraction fixtures
 npm run screenshots
 ```
 
-## Stack
+## Credits
 
-Svelte 5 + TypeScript + Vite · Hono on Node · `node:sqlite` · Vitest · Playwright. One process serves API and UI; files live under `EXVIA_DATA`.
-
-## Limits
-
-Exvia reads documents for accounting; it does not replace the official NF-e XML, does not file taxes, and never promises accuracy it cannot show — uncertain fields are flagged, not hidden.
-
-MIT © Edson Cantuaria A. Neto
+Icons: [Lucide](https://lucide.dev) (ISC). Flags: flag-icons (MIT). Fonts: Schibsted Grotesk and Fragment Mono (OFL) via @fontsource.

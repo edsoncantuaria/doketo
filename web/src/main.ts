@@ -1,9 +1,11 @@
 import { mount } from "svelte";
-import "@fontsource/fira-sans/400.css";
-import "@fontsource/fira-sans/600.css";
-import "@fontsource/fira-sans/800.css";
 import App from "./App.svelte";
-import "./styles.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/shell.css";
+import "./styles/inbox.css";
+import "./styles/pages.css";
+import "./styles/landing.css";
 
 const target = document.getElementById("app");
 if (target) mount(App, { target });

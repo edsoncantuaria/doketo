@@ -76,7 +76,7 @@ export function sanitizeVision(raw: string): Extraction {
   return {
     docType, fields,
     needsReview: fields.some((f) => f.confidence < 0.85) || !fields.some((f) => f.key === "valor_total"),
-    summary: "Li a imagem com o extrator de visão e validei os dígitos verificadores.",
+    summary: "Imagem lida pelo extrator de visão; dígitos verificadores validados localmente.",
   };
 }
 

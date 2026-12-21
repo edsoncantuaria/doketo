@@ -8,6 +8,7 @@ import { extractLocal, type FetchFn, type VisionExtractor } from "./extract.js";
 import type { Mailer } from "./mail.js";
 import type { PaymentEnv } from "./payments.js";
 import { registerBilling } from "./billing.js";
+import { normalizeCorrection } from "./correction.js";
 import { registerExport } from "./export.js";
 import { HttpError, RateLimiter, canAccess, hashPassword, id, nowIso, sha256, slugify, token, verifyPassword } from "./util.js";
 export interface AppDeps {
@@ -19,12 +20,14 @@ interface DocRow {
   id: string; companyId: string; clientId: string | null; filename: string; mime: string;
   sizeBytes: number; hash: string; docType: string; status: string; error: string;
   summary: string; needsReview: number; reviewedAt: string | null; createdAt: string;
+  archivedAt: string | null;
 }
 const USER_COLS = "id, name, email, password_hash AS passwordHash, avatar, locale, verified, created_at AS createdAt";
 const COMPANY_COLS = "id, owner_id AS ownerId, name, slug, logo, photo, plan, created_at AS createdAt";
 const DOC_COLS = `id, company_id AS companyId, client_id AS clientId, filename, mime,
   size_bytes AS sizeBytes, hash, doc_type AS docType, status, error, summary,
-  needs_review AS needsReview, reviewed_at AS reviewedAt, created_at AS createdAt`;
+  needs_review AS needsReview, reviewed_at AS reviewedAt, created_at AS createdAt,
+  archived_at AS archivedAt`;
 const photoField = z.string().max(2_500_000).refine(
   (v) => v === "" || /^data:image\/(png|jpeg|webp);base64,/.test(v), "Foto inválida.");
 const ALLOWED_MIME = ["image/png", "image/jpeg", "image/webp", "application/pdf", "application/xml", "text/xml", "text/plain", "text/csv"];
@@ -136,7 +139,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       }
       db.run("UPDATE jobs SET status = 'done', error = '', updated_at = ? WHERE id = ?", nowIso(), jobId);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Falhei ao extrair este documento.";
+      const message = err instanceof Error ? err.message : "Falha ao extrair este documento.";
       db.run("UPDATE documents SET status = 'error', error = ? WHERE id = ?", message, doc.id);
       db.run("UPDATE jobs SET status = 'error', error = ?, updated_at = ? WHERE id = ?", message, nowIso(), jobId);
     }
@@ -244,7 +247,7 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       `SELECT COUNT(*) AS total,
         COALESCE(SUM(CASE WHEN status = 'review' THEN 1 ELSE 0 END), 0) AS review,
         COALESCE(SUM(CASE WHEN status = 'waiting_extractor' THEN 1 ELSE 0 END), 0) AS waiting
-       FROM documents WHERE company_id = ?`, s.company.id);
+       FROM documents WHERE company_id = ? AND archived_at IS NULL`, s.company.id);
     return c.json({
       user: publicUser(s.user), role: s.role,
       company: { id: s.company.id, name: s.company.name, slug: s.company.slug, logo: s.company.logo, photo: s.company.photo, plan: s.company.plan },
@@ -392,12 +395,13 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
         (SELECT COUNT(*) FROM doc_fields f WHERE f.document_id = d.id AND f.confidence < 0.85 AND f.corrected = 0) AS reviewFields
        FROM documents d LEFT JOIN clients cl ON cl.id = d.client_id
        WHERE d.company_id = ?
-         AND (? = '' OR d.status = ?) AND (? = '' OR d.doc_type = ?)
+         AND ((? = 'archived' AND d.archived_at IS NOT NULL) OR (? <> 'archived' AND d.archived_at IS NULL))
+         AND (? IN ('', 'archived') OR d.status = ?) AND (? = '' OR d.doc_type = ?)
          AND (? = '' OR d.client_id = ?)
          AND (? = '' OR d.filename LIKE ? OR EXISTS (
            SELECT 1 FROM doc_fields f WHERE f.document_id = d.id AND f.value LIKE ?))
        ORDER BY d.created_at DESC LIMIT 200`,
-      s.company.id, status, status, type, type, clientId, clientId,
+      s.company.id, status, status, status, status, type, type, clientId, clientId,
       q, `%${q}%`, `%${q}%`);
     return c.json({ documents: rows });
   });
@@ -435,7 +439,8 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     const doc = docOr404(s.company.id, c.req.param("id"));
     const key = c.req.param("key");
     if (!(FIELD_KEYS as readonly string[]).includes(key)) throw new HttpError(400, "Esse campo não existe na folha.");
-    const body = z.object({ value: z.string().min(1).max(300) }).parse(await c.req.json());
+    const raw = z.object({ value: z.string().min(1).max(300) }).parse(await c.req.json());
+    const body = { value: normalizeCorrection(key, raw.value) };
     const existing = db.get<{ value: string }>(
       "SELECT value FROM doc_fields WHERE document_id = ? AND key = ?", doc.id, key);
     db.tx(() => {
@@ -449,6 +454,38 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
         id("cor"), doc.id, s.company.id, s.user.id, key, existing?.value ?? "", body.value.trim(), nowIso());
     });
     audit(s.company.id, s.user.id, "document.correct", `${doc.filename} ${key}`);
+    return c.json({ fields: fieldsOf(doc.id) });
+  });
+  app.post("/api/documents/:id/archive", (c) => {
+    const s = session(c); requireRole(s, "editor");
+    const doc = docOr404(s.company.id, c.req.param("id"));
+    db.run("UPDATE documents SET archived_at = ? WHERE id = ?", nowIso(), doc.id);
+    audit(s.company.id, s.user.id, "document.archive", doc.filename);
+    return c.json({ ok: true });
+  });
+  app.post("/api/documents/:id/restore", (c) => {
+    const s = session(c); requireRole(s, "editor");
+    const doc = docOr404(s.company.id, c.req.param("id"));
+    db.run("UPDATE documents SET archived_at = NULL WHERE id = ?", doc.id);
+    audit(s.company.id, s.user.id, "document.restore", doc.filename);
+    return c.json({ ok: true });
+  });
+  app.post("/api/documents/:id/fields/:key/confirm", (c) => {
+    const s = session(c); requireRole(s, "editor");
+    const doc = docOr404(s.company.id, c.req.param("id"));
+    const key = c.req.param("key");
+    const field = db.get<{ value: string; corrected: number }>(
+      "SELECT value, corrected FROM doc_fields WHERE document_id = ? AND key = ?", doc.id, key);
+    if (!field) throw new HttpError(404, "Esse campo não foi extraído deste documento.");
+    if (field.corrected === 0) {
+      db.tx(() => {
+        db.run(`UPDATE doc_fields SET confidence = 1, origin = 'humano', note = 'confirmado na revisão',
+          corrected = 1, updated_at = ? WHERE document_id = ? AND key = ?`, nowIso(), doc.id, key);
+        db.run(`INSERT INTO corrections (id, document_id, company_id, user_id, key, old_value, new_value, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, id("cor"), doc.id, s.company.id, s.user.id, key, field.value, field.value, nowIso());
+      });
+      audit(s.company.id, s.user.id, "document.field.confirm", `${doc.filename} ${key}`);
+    }
     return c.json({ fields: fieldsOf(doc.id) });
   });
   app.post("/api/documents/:id/confirm", (c) => {
@@ -484,7 +521,8 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
       if (path.startsWith(deps.staticDir ?? "") && existsSync(path) && statSync(path).isFile()) {
         const types: Record<string, string> = {
           ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
-          ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2",
+          ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff",
+          ".webmanifest": "application/manifest+json", ".ico": "image/x-icon",
         };
         return new Response(readFileSync(path), {
           headers: { "Content-Type": types[extname(path)] ?? "application/octet-stream" },
