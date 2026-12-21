@@ -50,9 +50,9 @@
 <section class="proof" aria-label={t.proofLabel}>
   <div class="proof-bar">
     <Segmented label={t.proofSample} value={key} onchange={(v) => reset(v as Sample["key"])} options={Object.values(SAMPLES).map((s) => ({ value: s.key, label: s.title }))} />
-    <ol class="steps" aria-label={t.proofLabel}>
+    <ul class="steps" aria-label={t.proofLabel}>
       <li class:on={step === "read"}>{t.proofStepRead}</li><li class:on={step === "fix"}>{t.proofStepFix}</li><li class:on={step === "export"}>{t.proofStepExport}</li>
-    </ol>
+    </ul>
     <span class="proof-note">{t.proofSample}</span>
   </div>
   <div class="proof-grid">
