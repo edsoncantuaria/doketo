@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 — 2026-12-21
+
+- New identity: cool blue-grey reading tray (#E7EBEF), deep ink sidebar (#12222F) collapsible to icons, steel-cyan accent (#0F6E8C); Schibsted Grotesk + Fragment Mono (tabular values, keys and payment lines); ScanText mark on favicon, landing, login, manifest and OG.
+- Reading tray in three panels — queue with state spine, original with read values marked in place, fields with segmented confidence ruler and origin; fields panel collapses when width matters.
+- Billing with cycle balance: partial payment issues a receipt for what was paid and leaves the rest open; the cycle closes only when payments cover the price; paid charges cannot be canceled (the paid amount stays), pending ones cancel.
+- Archive with undo (out of tray and export, restorable); deletion is admin-only with confirmation.
+- Field-by-field confirmation; corrections are validated server-side (value, date, CNPJ/CPF and access key check digits) before being accepted.
+- Client filter in exports; landing rebuilt around an interactive proof of the reading rule (invalid check digit drops confidence) instead of a stock photo.
+- Motion refinements adapted from transitions.dev free snippets (inspected before applying, retokened): validation shake on invalid check digits in the correction modal and a drawn check when a field is confirmed.
+- Static hosting fixes: .woff, .webmanifest and .ico content types; theme-color, OG/Twitter meta, apple-touch-icon and web manifest wired.
+
 ## 1.0.0 — 2026-12-12
 
 - Document box for accounting: photo, PDF, NF-e/NFS-e XML and text uploads with a local processing queue.

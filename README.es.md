@@ -1,56 +1,55 @@
 # Exvia
 
-[English](README.md) · [Português](README.pt-BR.md)
+Caja de documentos fiscales para la contabilidad. Factura, boleto y recibo entran por foto, PDF, XML de NF-e/NFS-e o texto; cada campo sale con **confianza** y **origen**, la revisión es lado a lado y la exportación sale en CSV, JSON o XML.
 
-Caja de documentos fiscales para contabilidad. Factura, boleto y recibo — foto, PDF, XML de NF-e/NFS-e o texto — entran y Exvia extrae cada campo con **confianza y origen**. Lo incierto queda para revisión lado a lado con el documento, corrección (con auditoría) y exportación en CSV, JSON o XML para contabilidad.
+![Bandeja de lectura](capturas/bandeja-revisao-1440.png)
 
-![Hoja de revisión: documento junto a los campos marcados con regla de confianza](capturas/revisao-1440.png)
-![Landing con la hoja de revisión en tabla](capturas/landing-1440.png)
-![Exportación en CSV, JSON y XML](capturas/exportar-1440.png)
+[Português](README.pt-BR.md) · [English](README.md)
 
-## Cómo funciona la extracción
+## Qué hace
 
-- **Determinístico primero.** El XML de NF-e/NFS-e se lee campo a campo. La línea de pago del boleto se decodifica y se verifica por dígitos verificadores (valor y factor de vencimiento incluidos). CNPJ, CPF y clave de acceso NF-e se validan por su dígito. El texto se lee con reglas rotuladas en pt-BR, inglés y español.
-- **Visión para foto y PDF.** Las imágenes van a un modelo de visión de OpenRouter elegido por entorno (`OPENROUTER_API_KEY`, `OPENROUTER_VISION_MODEL`). Los campos devueltos se revalidan aquí; un dígito inválido baja la confianza.
-- **Sin campo inventado.** Lo que el extractor no lee queda fuera. Sin clave de visión, foto y PDF esperan en un estado claro (`waiting_extractor`). Confianza debajo de 85% marca el campo para revisión.
-- **Fila, duplicados, búsqueda.** Los envíos entran en una fila local, los repetidos se detectan por hash SHA-256, con búsqueda por emisor, número, clave o archivo.
+- **Lectura determinística**: XML de NF-e/NFS-e campo a campo, línea digitable de boleto (DV, valor, vencimiento), CNPJ/CPF y clave de acceso con dígito verificador, texto rotulado en pt/en/es.
+- **Foto y PDF** por el extractor de visión (OpenRouter) configurado por entorno. Sin clave, el documento queda en `waiting_extractor`, avisado en pantalla; ningún campo se inventa.
+- **Revisión lado a lado**: original con los valores marcados, campos con regla de confianza y origen; por debajo de 85% el campo pide revisión.
+- **Corrección auditada** (valor antiguo y nuevo), confirmación campo a campo, archivar con deshacer, reprocesar sin sobrescribir lo corregido, duplicado bloqueado por SHA-256.
+- **Clientes** con foto/logo, **exportación** CSV/JSON/XML por cliente, tipo y estado, **equipo** con roles lector/editor/administrador/titular, aislamiento por empresa.
+- **Cobro del plan** por Pix, Mercado Pago o Stripe, valor parcial, 1 a 12 cuotas, saldo del ciclo, recibo de lo pagado y cancelación que preserva lo pagado; webhooks firmados e idempotentes.
+- Cuenta con confirmación de correo y recuperación de contraseña por SMTP; interfaz en pt-BR, en y es.
 
-## Producto
+## Límites declarados
 
-- Clientes con foto/logo, logo y foto de la oficina, roles de miembro (viewer/editor/admin/owner).
-- Revisión lado a lado: documento original junto a campos marcados, regla de confianza y origen por campo; las correcciones guardan valor viejo y nuevo.
-- Exportación CSV (planilla/importación), JSON (con confianza por campo) y XML.
-- Cobro por Pix, Mercado Pago y Stripe, con pago parcial (parte del valor ahora) y 1–12 cuotas; webhooks firmados.
-- Cuenta con confirmación de correo y recuperación de contraseña por SMTP.
-- Interfaz en pt-BR, inglés y español, sin primera persona, solo componentes propios.
+No sustituye al XML oficial ni la verificación humana del campo incierto. Foto y PDF dependen de la clave de visión. El reembolso se hace directo con el proveedor. Dominio, búsqueda de marca y despliegue quedan fuera de esta entrega.
+
+## Pantallas
+
+| Bandeja y revisión | Corrección | Cobro |
+|---|---|---|
+| ![](capturas/bandeja-revisao-1440.png) | ![](capturas/correcao-1440.png) | ![](capturas/cobranca-1440.png) |
+
+| Landing con prueba en vivo | Móvil |
+|---|---|
+| ![](capturas/landing-leitura-1440.png) | ![](capturas/sistema-390.png) |
 
 ## Ejecutar
 
-Necesita Node 22.5+.
-
 ```bash
-npm ci
-cp .env.example .env
-npm run build
-npm start              # http://localhost:4189
+npm install
+cp .env.example .env   # completar solo lo que se use
+npm run build && npm start   # http://localhost:4189
 ```
 
-## Verificar
+Variables en `.env.example`: `OPENROUTER_API_KEY` y `OPENROUTER_VISION_MODEL` (visión), `SMTP_*` (correo), `PIX_KEY` y `PIX_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`, `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET`, `COOKIE_SECURE=true` detrás de HTTPS, `EXVIA_DATA`/`EXVIA_DB` (carpeta de datos y SQLite; el respaldo es copiar esa carpeta). Sin claves, el recurso falla de forma visible y honesta.
+
+## Validación
 
 ```bash
-npm run check
-npm test
-npm run evals
-npm run test:e2e
+npm run check      # tipos de servidor y web + eslint
+npm test           # parsers, API, aislamiento, cobro, corrección
+npm run test:e2e   # recorrido completo en el navegador
+npm run evals      # fixtures de extracción
 npm run screenshots
 ```
 
-## Stack
+## Créditos
 
-Svelte 5 + TypeScript + Vite · Hono en Node · `node:sqlite` · Vitest · Playwright.
-
-## Límites
-
-Exvia lee documentos para contabilidad; no reemplaza el XML oficial de la NF-e ni promete una precisión que no muestra: el campo incierto se marca, no se esconde.
-
-MIT © Edson Cantuaria A. Neto
+Íconos: [Lucide](https://lucide.dev) (ISC). Banderas: flag-icons (MIT). Fuentes: Schibsted Grotesk y Fragment Mono (OFL) vía @fontsource.
