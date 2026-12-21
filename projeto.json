@@ -2,7 +2,7 @@
   "nome": "Doketo",
   "slug": "doketo",
   "descricao": "Caixa de documentos fiscais para contabilidade: nota, boleto e recibo entram por foto, PDF, XML ou texto; cada campo sai com confiança e origem, revisão lado a lado e exportação CSV, JSON ou XML.",
-  "nome_status": "Doketo aprovado pelo claude-b em 21/12/2026; doketo.com.br aparentemente livre por RDAP 404, nao registrado; INPI nao verificado.",
+  "nome_status": "Doketo aprovado na validacao de nome em 21/12/2026; doketo.com.br aparentemente livre por RDAP 404, nao registrado; INPI nao verificado.",
   "paleta": [
     "#E7EBEF bandeja-cinza-azulado",
     "#FBFCFD superficie",
