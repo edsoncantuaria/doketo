@@ -58,6 +58,23 @@ a { color: var(--accent); }
 .text-input:disabled { background: var(--surface-2); color: var(--ink-3); }
 .field-error { color: var(--danger); font-size: 12px; display: flex; gap: 6px; align-items: center; }
 .field-hint { color: var(--ink-3); font-size: 12px; }
+/* tremor de validação (transform puro; volta ao neutro sozinho) */
+@keyframes x-shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  55% { transform: translateX(5px); }
+  80% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+.shake { animation: x-shake 200ms var(--ease); }
+/* check desenhado quando o campo fica humano */
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+@keyframes check-settle { from { opacity: 0; transform: scale(0.7); } }
+.check-draw { display: inline-grid; place-items: center; width: 14px; height: 14px; color: var(--accent); }
+.check-draw svg { display: block; overflow: visible; width: 12px; height: 12px; stroke-width: 2.2; }
+.check-draw svg path { stroke-dasharray: 26; stroke-dashoffset: 26; }
+.check-draw.go { animation: check-settle var(--t-mid) var(--ease) both; }
+.check-draw.go svg path { animation: check-draw var(--t-mid) var(--ease) 80ms forwards; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
 

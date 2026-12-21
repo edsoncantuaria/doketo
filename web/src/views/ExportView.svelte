@@ -31,8 +31,8 @@
     </div>
     <div class="field"><span class="field-label">{t.format}</span>
       <Segmented label={t.format} bind:value={format} options={[{ value: "csv", label: "CSV" }, { value: "json", label: "JSON" }, { value: "xml", label: "XML" }]} /></div>
-    <p class="muted">{matching.length === 0 ? t.exportEmpty : fmt(t.exportCount, { n: matching.length })}
-      {#if inReview > 0}<b class="warn-text"> {fmt(t.exportWarnReview, { n: inReview })}</b>{/if}</p>
+    <p class="muted">{matching.length === 0 ? t.exportEmpty : fmt(matching.length === 1 ? t.exportCountOne : t.exportCount, { n: matching.length })}
+      {#if inReview > 0}<b class="warn-text"> {fmt(inReview === 1 ? t.exportWarnReviewOne : t.exportWarnReview, { n: inReview })}</b>{/if}</p>
     <div class="actions" style="margin-top:0">
       <a class="btn" href={url} download aria-disabled={matching.length === 0} onclick={() => notify(t.exportedToast)}><Download class="icon sm" />{t.download}</a>
       <span class="muted mono">exvia-documentos.{format}</span>

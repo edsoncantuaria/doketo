@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Check from "@lucide/svelte/icons/check";
   import Meter from "../ui/Meter.svelte";
   import { dateFmt, money, type DocField } from "../api";
   import { app, canEdit, dict } from "../state.svelte";
@@ -21,7 +22,9 @@
 
 <div class="frow" class:review={field.status === "review"} class:active data-key={field.key}
   style={`--i:${index}`} role="group" aria-label={label} onmouseenter={onfocus} onfocusin={onfocus}>
-  <div class="frow-top"><span class="flabel">{label}</span><span class={`fstatus ${tone}`}>{statusLabel}</span></div>
+  <div class="frow-top"><span class="flabel">{label}</span><span class={`fstatus ${tone}`}>
+    {#if field.corrected}<span class="check-draw go" aria-hidden="true"><Check /></span>{/if}
+    {statusLabel}</span></div>
   <div class="fvalue-row">
     <div class="fvalue mono">{shown}</div>
     {#if canEdit()}

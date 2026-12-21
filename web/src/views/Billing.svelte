@@ -32,7 +32,7 @@
     const data = await api<{ cycle: Record<string, Cycle>; subscriptions: Charge[] }>("/api/billing");
     cycle = data.cycle; charges = data.subscriptions;
   }
-  onMount(() => { void load().catch(fail); });
+  onMount(() => { void refresh().then(() => { plan = app.me?.company.plan ?? plan; return load(); }).catch(fail); });
   async function create(): Promise<void> {
     busy = true;
     try {

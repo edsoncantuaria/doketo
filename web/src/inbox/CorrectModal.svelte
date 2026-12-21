@@ -13,6 +13,7 @@
   const t = $derived(dict());
   let value = $state(field.value);
   let busy = $state(false);
+  let shake = $state(false);
   const label = $derived((t as Record<string, string>)[`f_${field.key}`] ?? field.key);
   const isDate = field.key.startsWith("data_");
   const isTax = field.key.startsWith("documento_");
@@ -20,14 +21,15 @@
   const same = $derived(value.trim() === field.value);
   async function submit(event: Event): Promise<void> {
     event.preventDefault();
-    if (!value.trim()) return;
+    if (!value.trim() || shake) return;
+    if (taxBad) { shake = true; return; }
     busy = true;
     try {
       await api(`/api/documents/${docId}/fields/${field.key}`, { method: "PATCH", body: JSON.stringify({ value: value.trim() }) });
       await ondone();
       notify(t.correctionSaved);
       onclose();
-    } catch (err) { fail(err); } finally { busy = false; }
+    } catch (err) { shake = true; fail(err); } finally { busy = false; }
   }
 </script>
 
@@ -38,7 +40,7 @@
     {:else}
       <div class="field">
         <label class="field-label" for="corr-value">{label}</label>
-        <input id="corr-value" class="text-input mono" data-autofocus bind:value aria-invalid={taxBad}
+        <input id="corr-value" class="text-input mono" class:shake={shake} onanimationend={() => (shake = false)} data-autofocus bind:value aria-invalid={taxBad}
           inputmode={field.key.startsWith("valor") ? "decimal" : "text"} autocomplete="off" />
         {#if taxBad}<span class="field-error">{t.taxIdInvalid}</span>{/if}
       </div>
