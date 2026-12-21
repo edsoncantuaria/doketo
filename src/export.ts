@@ -4,7 +4,7 @@ import { FIELD_KEYS } from "./domain.js";
 import { nowIso } from "./util.js";
 
 interface SessionLike { user: User; company: Company; role: string }
-interface DocLike { id: string; filename: string; status: string; docType: string; reviewedAt: string | null }
+interface DocLike { id: string; filename: string; status: string; docType: string; reviewedAt: string | null; client: string | null }
 interface FieldLike { key: string; value: string; confidence: number }
 interface Helpers {
   db: Db;
@@ -34,14 +34,19 @@ app.get("/api/export", (c) => {
   const s = session(c);
   const format = c.req.query("format") ?? "csv";
   const status = c.req.query("status") ?? "";
+  const clientId = c.req.query("clientId") ?? "";
+  const type = c.req.query("type") ?? "";
   const docs = db.all<DocLike>(
-    `SELECT id, filename, status, doc_type AS docType, reviewed_at AS reviewedAt FROM documents WHERE company_id = ? AND (? = '' OR status = ?)
-     ORDER BY created_at`, s.company.id, status, status);
+    `SELECT d.id, d.filename, d.status, d.doc_type AS docType, d.reviewed_at AS reviewedAt, cl.name AS client
+     FROM documents d LEFT JOIN clients cl ON cl.id = d.client_id
+     WHERE d.company_id = ? AND d.archived_at IS NULL AND (? = '' OR d.status = ?)
+       AND (? = '' OR d.client_id = ?) AND (? = '' OR d.doc_type = ?)
+     ORDER BY d.created_at`, s.company.id, status, status, clientId, clientId, type, type);
   const records = docs.map((doc) => {
     const fields = Object.fromEntries(fieldsOf(doc.id).map((f) => [f.key, f.value]));
     const confidence = Object.fromEntries(fieldsOf(doc.id).map((f) => [f.key, f.confidence]));
     return {
-      id: doc.id, arquivo: doc.filename, status: doc.status, tipo: doc.docType,
+      id: doc.id, arquivo: doc.filename, cliente: doc.client ?? "", status: doc.status, tipo: doc.docType,
       revisado_em: doc.reviewedAt ?? "", ...fields, confianca: confidence,
     };
   });
@@ -63,7 +68,7 @@ app.get("/api/export", (c) => {
       headers: { "Content-Type": "application/xml", "Content-Disposition": "attachment; filename=exvia-documentos.xml" },
     });
   }
-  const columns = ["id", "arquivo", "status", "tipo", ...FIELD_KEYS, "revisado_em"];
+  const columns = ["id", "arquivo", "cliente", "status", "tipo", ...FIELD_KEYS, "revisado_em"];
   const cell = (v: unknown): string => {
     const text = String(v ?? "");
     return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;

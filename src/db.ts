@@ -76,6 +76,20 @@ export class Db {
     this.sqlite = new DatabaseSync(path);
     this.sqlite.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
     this.sqlite.exec(SCHEMA);
+    this.addMissingColumns();
+  }
+  /** Bancos criados antes das colunas novas ganham as colunas sem perder dados. */
+  private addMissingColumns(): void {
+    const wanted: Array<[string, string, string]> = [
+      ["documents", "archived_at", "TEXT"],
+      ["subscriptions", "paid_at", "TEXT"],
+      ["subscriptions", "canceled_at", "TEXT"],
+      ["subscriptions", "settled", "INTEGER NOT NULL DEFAULT 0"],
+    ];
+    for (const [table, column, type] of wanted) {
+      const cols = this.all<{ name: string }>(`PRAGMA table_info(${table})`);
+      if (!cols.some((c) => c.name === column)) this.sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    }
   }
   run(sql: string, ...params: (string | number | null)[]): void {
     this.sqlite.prepare(sql).run(...params);

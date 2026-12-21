@@ -41,17 +41,30 @@ export interface SubscriptionRow {
   id: string; companyId: string; plan: string; provider: string; status: string;
   amountCents: number; paidCents: number; installments: number;
   checkoutUrl: string; pixCode: string; createdAt: string;
+  paidAt: string | null; canceledAt: string | null;
 }
-const COLS = `id, company_id AS companyId, plan, provider, status, amount_cents AS amountCents,
-  paid_cents AS paidCents, installments, checkout_url AS checkoutUrl, pix_code AS pixCode, created_at AS createdAt`;
+export const SUBSCRIPTION_COLS = `id, company_id AS companyId, plan, provider, status, amount_cents AS amountCents,
+  paid_cents AS paidCents, installments, checkout_url AS checkoutUrl, pix_code AS pixCode, created_at AS createdAt,
+  paid_at AS paidAt, canceled_at AS canceledAt`;
+
+/** Quanto já foi pago e quanto falta no ciclo aberto do plano (cobranças pagas ainda não quitadas). */
+export function planBalance(db: Db, companyId: string, plan: PlanKey): { priceCents: number; paidCents: number; balanceCents: number } {
+  const row = db.get<{ paid: number }>(
+    `SELECT COALESCE(SUM(paid_cents), 0) AS paid FROM subscriptions
+     WHERE company_id = ? AND plan = ? AND status = 'paid' AND settled = 0`, companyId, plan);
+  const priceCents = PLANS[plan].priceCents;
+  const paidCents = Math.min(priceCents, row?.paid ?? 0);
+  return { priceCents, paidCents, balanceCents: priceCents - paidCents };
+}
 
 export async function createCheckout(
   db: Db, company: { id: string; name: string }, plan: PlanKey, provider: string,
   amountCents: number, installments: number, env: PaymentEnv, fetchFn: FetchFn,
 ): Promise<SubscriptionRow> {
-  const price = PLANS[plan].priceCents;
-  if (amountCents < 100 || amountCents > price) {
-    throw new HttpError(400, `Pagamento parcial aceito entre R$ 1,00 e o valor do plano (${(price / 100).toFixed(2)}).`);
+  const { balanceCents } = planBalance(db, company.id, plan);
+  if (balanceCents <= 0) throw new HttpError(409, "Este plano já está quitado no ciclo atual.");
+  if (amountCents < 100 || amountCents > balanceCents) {
+    throw new HttpError(400, `Pagamento parcial aceito entre R$ 1,00 e o saldo do plano (R$ ${(balanceCents / 100).toFixed(2)}).`);
   }
   const subId = id("sub");
   let checkoutUrl = ""; let code = ""; let externalId = "";
@@ -100,19 +113,41 @@ export async function createCheckout(
     `INSERT INTO subscriptions (id, company_id, plan, provider, status, amount_cents, paid_cents,
      installments, checkout_url, pix_code, external_id, created_at) VALUES (?, ?, ?, ?, 'pending', ?, 0, ?, ?, ?, ?, ?)`,
     subId, company.id, plan, provider, amountCents, installments, checkoutUrl, code, externalId, nowIso());
-  const row = db.get<SubscriptionRow>(`SELECT ${COLS} FROM subscriptions WHERE id = ?`, subId);
+  const row = db.get<SubscriptionRow>(`SELECT ${SUBSCRIPTION_COLS} FROM subscriptions WHERE id = ?`, subId);
   if (!row) throw new HttpError(500, "Não foi possível gravar a cobrança.");
   return row;
 }
 
 export function markSubscriptionPaid(db: Db, subscriptionId: string): void {
-  const row = db.get<{ companyId: string; plan: string; amountCents: number }>(
-    "SELECT company_id AS companyId, plan, amount_cents AS amountCents FROM subscriptions WHERE id = ?", subscriptionId);
-  if (!row) return;
+  const row = db.get<{ companyId: string; plan: string; status: string }>(
+    "SELECT company_id AS companyId, plan, status FROM subscriptions WHERE id = ?", subscriptionId);
+  if (!row || row.status === "paid" || row.status === "canceled") return;
   db.tx(() => {
-    db.run("UPDATE subscriptions SET status = 'paid', paid_cents = amount_cents WHERE id = ?", subscriptionId);
-    db.run("UPDATE companies SET plan = ? WHERE id = ?", row.plan, row.companyId);
+    db.run("UPDATE subscriptions SET status = 'paid', paid_cents = amount_cents, paid_at = ? WHERE id = ?", nowIso(), subscriptionId);
+    const plan = row.plan as PlanKey;
+    if (planBalance(db, row.companyId, plan).balanceCents <= 0) {
+      db.run("UPDATE companies SET plan = ? WHERE id = ?", plan, row.companyId);
+      db.run("UPDATE subscriptions SET settled = 1 WHERE company_id = ? AND plan = ? AND status = 'paid'", row.companyId, plan);
+    }
   });
+}
+
+/** Cancela só cobrança pendente; o que já foi pago fica preservado e continua no saldo. */
+export function cancelSubscription(db: Db, companyId: string, subscriptionId: string): void {
+  const row = db.get<{ status: string }>(
+    "SELECT status FROM subscriptions WHERE id = ? AND company_id = ?", subscriptionId, companyId);
+  if (!row) throw new HttpError(404, "Cobrança não encontrada.");
+  if (row.status === "paid") throw new HttpError(409, "Cobrança paga não se cancela: o valor pago fica preservado. Estorno é feito direto no provedor.");
+  if (row.status === "canceled") return;
+  db.run("UPDATE subscriptions SET status = 'canceled', canceled_at = ? WHERE id = ?", nowIso(), subscriptionId);
+}
+
+export function receiptFor(db: Db, companyId: string, subscriptionId: string) {
+  const sub = db.get<SubscriptionRow>(
+    `SELECT ${SUBSCRIPTION_COLS} FROM subscriptions WHERE id = ? AND company_id = ?`, subscriptionId, companyId);
+  if (!sub || sub.status !== "paid") throw new HttpError(404, "Recibo disponível só para cobrança paga.");
+  const balance = planBalance(db, companyId, sub.plan as PlanKey);
+  return { number: sub.id.slice(4, 12).toUpperCase(), ...sub, balanceCents: balance.balanceCents };
 }
 
 export function recordWebhook(db: Db, provider: string, eventId: string): boolean {

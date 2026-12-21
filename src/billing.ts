@@ -2,7 +2,11 @@ import type { Context, Hono } from "hono";
 import { z } from "zod";
 import type { Company, Db, User } from "./db.js";
 import type { FetchFn } from "./extract.js";
-import { createCheckout, markSubscriptionPaid, recordWebhook, type PaymentEnv } from "./payments.js";
+import {
+  SUBSCRIPTION_COLS, cancelSubscription, createCheckout, markSubscriptionPaid, planBalance, receiptFor,
+  recordWebhook, type PaymentEnv,
+} from "./payments.js";
+import { PLANS, type PlanKey } from "./domain.js";
 import { HttpError, verifyHmacHex, verifyMpSignature, verifyStripeSignature } from "./util.js";
 
 export interface BillingDeps { db: Db; paymentEnv: PaymentEnv; fetchFn: FetchFn }
@@ -29,12 +33,22 @@ export function registerBilling(app: Hono, deps: BillingDeps, helpers: Helpers):
   });
   app.get("/api/billing", (c) => {
     const s = session(c);
+    const cycle = Object.fromEntries((Object.keys(PLANS) as PlanKey[]).map((key) => [key, planBalance(db, s.company.id, key)]));
     return c.json({
+      cycle,
       subscriptions: db.all(
-        `SELECT id, plan, provider, status, amount_cents AS amountCents, paid_cents AS paidCents,
-         installments, checkout_url AS checkoutUrl, pix_code AS pixCode, created_at AS createdAt
-         FROM subscriptions WHERE company_id = ? ORDER BY created_at DESC LIMIT 50`, s.company.id),
+        `SELECT ${SUBSCRIPTION_COLS} FROM subscriptions WHERE company_id = ? ORDER BY created_at DESC LIMIT 50`, s.company.id),
     });
+  });
+  app.post("/api/billing/:id/cancel", (c) => {
+    const s = session(c); requireRole(s, "admin");
+    cancelSubscription(db, s.company.id, c.req.param("id"));
+    audit(s.company.id, s.user.id, "billing.cancel", c.req.param("id"));
+    return c.json({ ok: true });
+  });
+  app.get("/api/billing/:id/receipt", (c) => {
+    const s = session(c); requireRole(s, "admin");
+    return c.json({ receipt: { ...receiptFor(db, s.company.id, c.req.param("id")), company: s.company.name } });
   });
 
   app.post("/api/webhooks/stripe", async (c) => {
