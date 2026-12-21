@@ -8,6 +8,7 @@ import { extractLocal, type FetchFn, type VisionExtractor } from "./extract.js";
 import type { Mailer } from "./mail.js";
 import type { PaymentEnv } from "./payments.js";
 import { registerBilling } from "./billing.js";
+import { normalizeCorrection } from "./correction.js";
 import { registerExport } from "./export.js";
 import { HttpError, RateLimiter, canAccess, hashPassword, id, nowIso, sha256, slugify, token, verifyPassword } from "./util.js";
 export interface AppDeps {
@@ -438,7 +439,8 @@ export function createApp(deps: AppDeps): Hono & { processQueue: () => Promise<n
     const doc = docOr404(s.company.id, c.req.param("id"));
     const key = c.req.param("key");
     if (!(FIELD_KEYS as readonly string[]).includes(key)) throw new HttpError(400, "Esse campo não existe na folha.");
-    const body = z.object({ value: z.string().min(1).max(300) }).parse(await c.req.json());
+    const raw = z.object({ value: z.string().min(1).max(300) }).parse(await c.req.json());
+    const body = { value: normalizeCorrection(key, raw.value) };
     const existing = db.get<{ value: string }>(
       "SELECT value FROM doc_fields WHERE document_id = ? AND key = ?", doc.id, key);
     db.tx(() => {

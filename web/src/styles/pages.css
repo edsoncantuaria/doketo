@@ -1,0 +1,23 @@
+.page { padding: 20px 24px 32px; display: grid; gap: 16px; align-content: start; overflow: auto; flex: 1; max-width: 1080px; width: 100%; }
+.page.narrow { max-width: 760px; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px; }
+.panel.list { padding: 4px 16px; }
+.stack { display: grid; gap: 16px; }
+.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.list-row:last-child { border-bottom: 0; }
+.grow { flex: 1; min-width: 0; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.image-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.image-pick img, .image-empty { width: 48px; height: 48px; border-radius: var(--radius); object-fit: cover; border: 1px solid var(--line); }
+.image-empty { display: grid; place-items: center; background: var(--accent-wash); color: var(--accent-strong); font-weight: 600; }
+.balance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 12px; background: var(--surface-2); border-radius: var(--radius); }
+.balance div { display: grid; gap: 2px; }
+.balance b { font-size: 18px; font-weight: 600; }
+.charge-out { display: grid; gap: 8px; justify-items: start; padding: 12px; background: var(--accent-wash); border-radius: var(--radius); }
+.pix { display: block; max-width: 100%; word-break: break-all; font-size: 12px; padding: 8px; background: var(--surface); border-radius: var(--radius); }
+.receipt { display: grid; gap: 10px; margin: 0; }
+.receipt div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+.receipt dt { color: var(--ink-2); } .receipt dd { margin: 0; text-align: right; }
+.receipt .big { font-size: 20px; }
+@media (max-width: 760px) { .page { padding: 14px 14px 24px; } .page-head h1 { font-size: 19px; } }
